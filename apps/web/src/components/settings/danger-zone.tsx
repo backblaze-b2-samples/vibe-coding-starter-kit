@@ -21,7 +21,7 @@ import {
 export function DangerZone() {
   const onConfirm = () => {
     toast.success("Bucket cleared", {
-      description: "This is a demo — no files were actually deleted.",
+      description: "This is a demo: no files were actually deleted.",
     });
   };
 
@@ -55,7 +55,7 @@ export function DangerZone() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Empty the bucket?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently remove all files. This is a demo — no
+                  This will permanently remove all files. This is a demo: no
                   real delete will run.
                 </AlertDialogDescription>
               </AlertDialogHeader>

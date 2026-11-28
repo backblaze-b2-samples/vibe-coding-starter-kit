@@ -133,7 +133,7 @@ function UploadRow({
             // honest that the verify step reports no percentage.
             <div
               role="progressbar"
-              aria-label={`${statusLabel} — ${item.file.name}`}
+              aria-label={`${statusLabel}: ${item.file.name}`}
               className="progress-indeterminate mt-2 h-1 w-full rounded-full"
             />
           ) : (
@@ -168,7 +168,7 @@ function UploadRow({
                   </Button>
                 </CollapsibleTrigger>
               )}
-              {/* A finished upload used to dead-end here — no way through to the
+              {/* A finished upload used to dead-end here: no way through to the
                   file it just created. */}
               <Button
                 asChild

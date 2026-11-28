@@ -80,7 +80,7 @@
                 "type": "null"
               }
             ],
-            "description": "Public object URL, set only when B2_PUBLIC_URL_BASE is configured and the bucket is public. Null otherwise \u2014 the UI asks for a presigned URL instead.",
+            "description": "Public object URL, set only when B2_PUBLIC_URL_BASE is configured and the bucket is public. Null otherwise: the UI asks for a presigned URL instead.",
             "title": "Url"
           }
         },
@@ -433,7 +433,7 @@
             "additionalProperties": {
               "type": "string"
             },
-            "description": "Signed into the URL, so the browser must send them verbatim \u2014 B2 answers a mismatch with 403.",
+            "description": "Signed into the URL, so the browser must send them verbatim: B2 answers a mismatch with 403.",
             "title": "Headers",
             "type": "object"
           },
@@ -1104,7 +1104,7 @@
     },
     "/upload/presign": {
       "post": {
-        "description": "Validate a declared upload and hand back a presigned PUT.\n\nThe browser uploads the bytes straight to B2 with the returned URL, so they\nnever traverse this Function \u2014 that is what lifts Vercel's ~4.5 MB payload\nceiling. Size and content-type are signed into the URL (see the service).",
+        "description": "Validate a declared upload and hand back a presigned PUT.\n\nThe browser uploads the bytes straight to B2 with the returned URL, so they\nnever traverse this Function: that is what lifts Vercel's ~4.5 MB payload\nceiling. Size and content-type are signed into the URL (see the service).",
         "operationId": "presign_upload_upload_presign_post",
         "requestBody": {
           "content": {

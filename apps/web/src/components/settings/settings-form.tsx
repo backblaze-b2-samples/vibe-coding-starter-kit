@@ -45,8 +45,8 @@ import {
 } from "@/lib/demo-preferences";
 
 // This page is a SHOWCASE. Theme is the one preference the app genuinely
-// honours (owned by next-themes, applied for real). Everything else — the
-// Profile fields and the notification / quota / default-view preferences — is a
+// honours (owned by next-themes, applied for real). Everything else (the
+// Profile fields and the notification / quota / default-view preferences) is a
 // deliberate DEMO: it shows what a settings page can look like when you adapt
 // the kit, without pretending the kit ships the backend (account system,
 // mailer, quota service, activity log) that would make them do anything. A
@@ -94,7 +94,7 @@ export function SettingsForm() {
     if (stored) {
       toast.success("Preferences saved in this browser", {
         description:
-          "Theme is applied now. Profile and the other preferences are a demo — stored locally, not sent anywhere.",
+          "Theme is applied now. Profile and the other preferences are a demo: stored locally, not sent anywhere.",
       });
     } else {
       // Honest: don't claim a save that didn't happen.
@@ -117,7 +117,7 @@ export function SettingsForm() {
               It shows what a settings page can look like when you build on this
               starter kit. Only <strong>Theme</strong> is wired up for real. The
               Profile fields and the notification, quota, and default-view
-              preferences are illustrative placeholders — they save to this
+              preferences are illustrative placeholders: they save to this
               browser but drive no behaviour, because the kit ships no account
               system, mailer, quota service, or activity log. Point them at your
               own API when you add one. See{" "}

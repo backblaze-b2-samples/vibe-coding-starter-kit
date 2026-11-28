@@ -23,13 +23,13 @@ one deployment.
 The repo-root `vercel.json` declares both services and the public route table:
 `/api/(.*)` routes to the `api` service and everything else routes to the `web`
 service. Because they share an origin there is **no CORS and no
-`NEXT_PUBLIC_API_URL`** — the web client calls the relative `/api`, and a
+`NEXT_PUBLIC_API_URL`**: the web client calls the relative `/api`, and a
 production build defaults `API_BASE` to `/api` when the variable is unset.
 
 FastAPI keeps its native paths (`/health`, `/files`, `/upload/presign`, …). The
 Vercel-only entrypoint `services/api/index.py` is a thin ASGI wrapper that
 strips the `/api` prefix before delegating to `main.app`, so local dev, tests,
-and the checked-in OpenAPI contract are unchanged — the prefix exists only in
+and the checked-in OpenAPI contract are unchanged: the prefix exists only in
 production, only in that file.
 
 The `web` service installs the pnpm workspace from the repo root
@@ -42,19 +42,19 @@ runtime through `services/api/.python-version`.
 Every `vercel.json` sets
 [`git.deploymentEnabled`](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled)
 to `{ "dependabot/**": false }`, so a push to any Dependabot branch never
-triggers a deployment — Vercel skips it before cloning, spending zero build
+triggers a deployment: Vercel skips it before cloning, spending zero build
 minutes. The pattern uses [minimatch](https://github.com/isaacs/minimatch)
 globstar (`**`) on purpose: real Dependabot branches are multi-segment
 (`dependabot/npm_and_yarn/...`, `dependabot/pip/...`) and a single `*` would not
-cross the `/`. Any other branch defaults to `true`, so normal PRs — including a
-grouped/aggregated dependency PR opened on a non-`dependabot/` branch — still get
+cross the `/`. Any other branch defaults to `true`, so normal PRs (including a
+grouped/aggregated dependency PR opened on a non-`dependabot/` branch) still get
 a Preview.
 
 `git` is a top-level project key (not a per-service build field), so it lives at
 the top level of the root Services `vercel.json` and of each `vercel.json` in the
 two-Project alternative. A per-service `ignoreCommand` was tried first and does
-**not** work in Services mode — Vercel accepts the field but runs the build
-anyway — which is why the deployment gate is `git.deploymentEnabled` instead.
+**not** work in Services mode: Vercel accepts the field but runs the build
+anyway, which is why the deployment gate is `git.deploymentEnabled` instead.
 GitHub Actions CI is skipped for the same PRs via an actor guard in
 `.github/workflows/ci.yml`.
 
@@ -72,7 +72,7 @@ Set values in the Vercel Project and environment. Never put values in
 | `B2_PUBLIC_URL_BASE` | Non-secret configuration | public object base URL, when the bucket is public. |
 | `NEXT_PUBLIC_API_URL` | Public build-time configuration | separate-origin deploys only; Next.js inlines it at build time. |
 | `ENABLE_DOCS`, `ALLOWED_KEY_PREFIX` | Non-secret configuration | Set `ENABLE_DOCS=false` in production. `ALLOWED_KEY_PREFIX=uploads/` confines key operations when the bucket is shared. |
-| `MAX_FILE_SIZE` | Optional configuration | Uploads go directly to B2 (presigned PUT), so the platform's Function payload limit no longer applies — leave at the default or set your own cap. |
+| `MAX_FILE_SIZE` | Optional configuration | Uploads go directly to B2 (presigned PUT), so the platform's Function payload limit no longer applies: leave at the default or set your own cap. |
 | `WARM_LIST_CACHE_ON_STARTUP=false` | Recommended on this platform | Avoid an expensive full B2 scan on each cold start. |
 | `DOWNLOAD_COUNT_FILE=/tmp/download_count.json` | Optional ephemeral configuration | Lets a warm Function instance write the counter, but it is not durable or shared. |
 <!-- gen:end vercel-variables -->
@@ -81,7 +81,7 @@ Set values in the Vercel Project and environment. Never put values in
 > Backblaze names, and they are not the ones older versions of this kit used.
 > Rename the Project's variables before you redeploy: `B2_KEY_ID` becomes
 > `B2_APPLICATION_KEY_ID`, `B2_PUBLIC_URL` becomes `B2_PUBLIC_URL_BASE`, and the
-> endpoint variable is gone — set `B2_REGION` to the region inside your old
+> endpoint variable is gone: set `B2_REGION` to the region inside your old
 > endpoint host (`s3.<region>.backblazeb2.com`) and the API derives the endpoint
 > from it. There is no fallback to the old names: the API refuses to start while
 > a required variable is missing, and says which one.
@@ -102,7 +102,7 @@ request/response payload at ~4.5 MB. **Uploads avoid this entirely**: the
 browser uploads file bytes directly to B2 via a presigned PUT (see
 [File Upload](../../docs/features/file-upload.md)), so the bytes never traverse
 the Function. `MAX_FILE_SIZE` can stay at the 100 MB default. No other endpoint
-returns a client payload near the limit — downloads are app-minted presigned
+returns a client payload near the limit: downloads are app-minted presigned
 GETs and metadata is computed server-side.
 
 Because the browser PUTs directly to B2, **the bucket's CORS must allow your
@@ -135,7 +135,7 @@ repo-root `vercel.json` and creates one Services project:
 <!-- gen:begin vercel-deploy-button -->
 | `root-directory` | Pre-filled `env` |
 | --- | --- |
-| _(none — repo root)_ | `B2_APPLICATION_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET_NAME`, `B2_REGION` |
+| _(none, repo root)_ | `B2_APPLICATION_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET_NAME`, `B2_REGION` |
 
 Alongside `repository-url` and the `env` list, the button carries the
 presentation parameters the clone flow renders in its preview card:
@@ -176,7 +176,7 @@ the same repository instead:
 Keep **Include files outside the Root Directory** enabled (the default) so the
 web build can reach `packages/shared`. Deploy the API first and copy its origin;
 then set the web Project's `NEXT_PUBLIC_API_URL` to that origin (Next.js inlines
-it at build time — redeploy the web after changing it). Finally set the API
+it at build time: redeploy the web after changing it). Finally set the API
 Project's `API_CORS_ORIGINS` to the exact web origin and redeploy the API, or
 the browser blocks every cross-origin call. Use an exact CORS origin per
 environment; do not set a broad production origin to accommodate rotating
@@ -206,7 +206,7 @@ documentation or configuration is not approval to perform any of those actions.
 
 1. Confirm the target commit passed `pnpm verify` and review the Vercel config
    and environment target.
-2. Verify the API deployment's health response includes `b2_connected: true` —
+2. Verify the API deployment's health response includes `b2_connected: true`:
    `GET /api/health` in the single-project topology, `GET /health` on the API
    Project in the alternative. HTTP 200 alone can mean `degraded` when B2 is
    unavailable.

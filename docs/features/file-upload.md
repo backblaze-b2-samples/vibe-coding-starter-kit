@@ -4,7 +4,7 @@
 ## Purpose
 Upload files from the browser **directly to Backblaze B2** with real-time
 progress tracking. The bytes never pass through the API, so uploads are not
-capped by Vercel's ~4.5 MB Function payload limit — the same flow handles up to
+capped by Vercel's ~4.5 MB Function payload limit: the same flow handles up to
 `max_file_size` (100 MB default) on local, Railway, and Vercel alike, and is a
 direct showcase of B2 as the storage layer.
 
@@ -13,17 +13,17 @@ direct showcase of B2 as the storage layer.
 - API: `POST /upload/presign`, `POST /upload/verify`
 
 ## Core Functions
-- `apps/web/src/lib/upload-queue-context.tsx` — `UploadQueueProvider` / `useUploadQueue()`: the app-wide upload queue. Mounted in the root layout, so an upload survives navigation away from `/upload`
-- `apps/web/src/lib/upload-status.ts` — `UploadItem`, `uploadStatusLabel()`, `isServerPhase()`, `uploadQueueSummary()`, `activeUploadLabel()`, `interruptedUploadMessage()`
-- `apps/web/src/components/upload/upload-form.tsx` — thin view over the provider (dropzone + progress + clear)
-- `apps/web/src/components/upload/dropzone.tsx` — drag-and-drop via `react-dropzone`
-- `apps/web/src/components/upload/upload-progress.tsx` — per-file progress, errors, retry, a "View in Files" hand-off on completed rows
-- `apps/web/src/components/layout/header.tsx` — app-wide "Uploading N files" indicator linking back to `/upload`
-- `apps/web/src/lib/api-client.ts` — `uploadFile()`: presign → direct browser→B2 PUT (XHR for progress) → verify
-- `services/api/app/runtime/upload.py` — `POST /upload/presign` and `POST /upload/verify` handlers
-- `services/api/app/service/upload.py` — declared-upload validation, presign, and post-upload verification
-- `services/api/app/repo/b2_upload.py` — `generate_presigned_upload()` (signed PUT), `get_object_head_bytes()` (Range sniff), `invalidate_listing()`
-- `services/api/app/service/metadata.py` — `extract_metadata()`, now only via `/files-by-key/detail` (not at upload)
+- `apps/web/src/lib/upload-queue-context.tsx`: `UploadQueueProvider` / `useUploadQueue()`: the app-wide upload queue. Mounted in the root layout, so an upload survives navigation away from `/upload`
+- `apps/web/src/lib/upload-status.ts`: `UploadItem`, `uploadStatusLabel()`, `isServerPhase()`, `uploadQueueSummary()`, `activeUploadLabel()`, `interruptedUploadMessage()`
+- `apps/web/src/components/upload/upload-form.tsx`: thin view over the provider (dropzone + progress + clear)
+- `apps/web/src/components/upload/dropzone.tsx`: drag-and-drop via `react-dropzone`
+- `apps/web/src/components/upload/upload-progress.tsx`: per-file progress, errors, retry, a "View in Files" hand-off on completed rows
+- `apps/web/src/components/layout/header.tsx`: app-wide "Uploading N files" indicator linking back to `/upload`
+- `apps/web/src/lib/api-client.ts`: `uploadFile()`: presign → direct browser→B2 PUT (XHR for progress) → verify
+- `services/api/app/runtime/upload.py`: `POST /upload/presign` and `POST /upload/verify` handlers
+- `services/api/app/service/upload.py`: declared-upload validation, presign, and post-upload verification
+- `services/api/app/repo/b2_upload.py`: `generate_presigned_upload()` (signed PUT), `get_object_head_bytes()` (Range sniff), `invalidate_listing()`
+- `services/api/app/service/metadata.py`: `extract_metadata()`, now only via `/files-by-key/detail` (not at upload)
 
 ## Canonical Files
 - Presign/verify handler pattern: `services/api/app/runtime/upload.py`
@@ -37,13 +37,13 @@ direct showcase of B2 as the storage layer.
 
 ## Outputs
 - Presign → `PresignUploadResponse`: `key`, `url`, `method`, `content_type`, `headers`, `expires_in`
-- Verify → `FileUploadResponse`: `key`, `filename`, `size_bytes`, `size_human`, `content_type`, `uploaded_at`, `url`, `metadata` (**null at upload** — rich extraction is recomputed on demand via `/files-by-key/detail`)
+- Verify → `FileUploadResponse`: `key`, `filename`, `size_bytes`, `size_human`, `content_type`, `uploaded_at`, `url`, `metadata` (**null at upload**: rich extraction is recomputed on demand via `/files-by-key/detail`)
 - Side effects: file stored in B2 under `uploads/{sanitized_filename}` by the browser; the shared listing cache is invalidated on verify so the object appears in `/files` and `/files/stats`
 
 ## Supported File Types
 The allow-list is the `ALLOWED_TYPES` / `MIME_EXTENSION_MAP` in `services/api/app/service/upload.py` (source of truth), mirrored client-side in `apps/web/src/lib/upload-file-types.ts`; a vitest drift guard (`upload-file-types.test.ts`) fails if the two sets diverge. Current categories:
-- **Images**: JPEG, PNG, GIF, WebP (`image/svg+xml` deliberately excluded — stored-XSS risk)
-- **Documents**: PDF; Office OOXML — `.docx`, `.xlsx`, `.pptx`
+- **Images**: JPEG, PNG, GIF, WebP (`image/svg+xml` deliberately excluded: stored-XSS risk)
+- **Documents**: PDF; Office OOXML: `.docx`, `.xlsx`, `.pptx`
 - **Text / data**: plain text (`.txt`/`.text`/`.log`), Markdown (`.md`/`.markdown`), CSV, TSV, JSON, NDJSON/JSON Lines (`.jsonl`/`.ndjson`), YAML (`.yaml`/`.yml`), XML
 - **Archives**: ZIP
 - **Video**: MP4, QuickTime (`.mov`), WebM
@@ -57,13 +57,13 @@ The bytes never reach the API, yet every check the old proxy did is preserved:
 - **Declared content-type**: signed into the PUT; the browser must send it verbatim.
 - **Allow-list + extension↔type**: enforced at presign from the declared filename + type.
 - **Object key**: minted by the API (`uploads/{sanitised}`); the client never chooses it.
-- **Magic-byte sniff**: at verify, for types that have a signature (images, PDF, zip, mp4, mp3, wav — text/data/OOXML types skip it), a `Range: bytes=0-511` GET re-runs the signature check on the real leading bytes — cheap even for a 100 MB object. A mismatch deletes the object and returns 415.
+- **Magic-byte sniff**: at verify, for types that have a signature (images, PDF, zip, mp4, mp3, wav: text/data/OOXML types skip it), a `Range: bytes=0-511` GET re-runs the signature check on the real leading bytes: cheap even for a 100 MB object. A mismatch deletes the object and returns 415.
 
-**Security note**: `verify` is **best-effort** — the browser is trusted to call it. A client that PUTs but never calls verify leaves the object in place, and the periodic bucket scan will eventually list it. The controls that do **not** depend on verify are the ones carrying the weight: the presign allow-list rejects HTML/SVG outright, and the **signed content-type** means the object is always stored and served as an allow-listed, non-executable type — so a spoofed payload can't be served as HTML/script. The magic-byte sniff at verify is defense-in-depth on top of that. To make byte-level validation **unconditional**, enable the quarantine→promote hardening in the design plan (upload to a `pending/` prefix, promote to `uploads/` only after verify).
+**Security note**: `verify` is **best-effort**: the browser is trusted to call it. A client that PUTs but never calls verify leaves the object in place, and the periodic bucket scan will eventually list it. The controls that do **not** depend on verify are the ones carrying the weight: the presign allow-list rejects HTML/SVG outright, and the **signed content-type** means the object is always stored and served as an allow-listed, non-executable type, so a spoofed payload can't be served as HTML/script. The magic-byte sniff at verify is defense-in-depth on top of that. To make byte-level validation **unconditional**, enable the quarantine→promote hardening in the design plan (upload to a `pending/` prefix, promote to `uploads/` only after verify).
 
 ## Flow
 - User drops or selects files in the dropzone
-- Client validates file size (max 100MB) and type — rejected files remain in the queue with a clear reason and show toast feedback
+- Client validates file size (max 100MB) and type: rejected files remain in the queue with a clear reason and show toast feedback
 - Client POSTs `{ filename, content_type, size_bytes }` to `/upload/presign`
 - API validates the declared upload (allow-list, extension↔type, size ≤ max, non-empty), mints the key `uploads/{sanitized_filename}`, and returns a presigned PUT with `Content-Length` and `Content-Type` signed in
 - Browser PUTs the raw bytes **directly to B2** with the signed URL (XHR for progress events); bytes never traverse the API Function

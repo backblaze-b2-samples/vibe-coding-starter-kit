@@ -101,11 +101,11 @@ export function interruptedUploadMessage(names: string[]): string | null {
   if (named.length === 0) return null;
 
   if (named.length === 1) {
-    return `${named[0]} didn't finish uploading — the page was reloaded or closed. Upload it again.`;
+    return `${named[0]} didn't finish uploading: the page was reloaded or closed. Upload it again.`;
   }
 
   const head = named.slice(0, MAX_NAMED_INTERRUPTED).join(", ");
   const rest = named.length - MAX_NAMED_INTERRUPTED;
   const subject = rest > 0 ? `${head} and ${rest} more` : head;
-  return `${subject} didn't finish uploading — the page was reloaded or closed. Upload them again.`;
+  return `${subject} didn't finish uploading: the page was reloaded or closed. Upload them again.`;
 }

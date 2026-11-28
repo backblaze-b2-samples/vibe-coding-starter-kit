@@ -10,7 +10,7 @@ import { useFileStats } from "@/lib/queries";
 export function StatsCards() {
   const { data: stats, isLoading, error, refetch } = useFileStats();
 
-  // Surface fetch failures inline rather than rendering "0 files / 0 B" —
+  // Surface fetch failures inline rather than rendering "0 files / 0 B":
   // that lies to the user about the bucket state when really the API is
   // just unreachable.
   if (error) {

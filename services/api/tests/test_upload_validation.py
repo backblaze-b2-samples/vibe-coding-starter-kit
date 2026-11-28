@@ -134,7 +134,7 @@ def test_matches_content_signature(data, content_type, expected):
 
 def test_signature_predicate_agrees_with_checker():
     """`content_type_has_signature` and `matches_content_signature` share one
-    source, so every allowed type is classified consistently — this guards the
+    source, so every allowed type is classified consistently: this guards the
     verify fast-path that skips the Range-GET for signature-less types."""
     for ct in ALLOWED_TYPES:
         if content_type_has_signature(ct):

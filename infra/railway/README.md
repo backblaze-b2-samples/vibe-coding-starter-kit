@@ -24,7 +24,7 @@ domains, or access controls.
 
 Each file sits at the **default discovery path for its service's root
 directory**, so there is nothing to type into the dashboard's **Config as Code**
-field — leave it empty. Keep them there. A custom location works only when a
+field: leave it empty. Keep them there. A custom location works only when a
 human sets that field per service, and anyone deploying this repository as a
 one-click template never opens dashboard settings; from a default path the same
 build, start, and health behavior is inherited automatically.
@@ -42,7 +42,7 @@ health-check timeout, and restart-on-failure with ten retries. Railway injects
 The web service starts with `pnpm --filter … exec next start …`, not
 `pnpm --filter … start -- …`. The `--` separator does not survive the trip: pnpm
 forwards it to the script, Next treats it as the end of its own options, and the
-next token becomes a positional *project directory* — the container then
+next token becomes a positional *project directory*: the container then
 crash-loops on `Invalid project directory provided, no such directory:
 /app/apps/web/--hostname` while the build reports success. `exec` runs the
 binary in the workspace directly, so the flags arrive as flags. The API build installs the committed
@@ -74,7 +74,7 @@ them in a config file, commit, issue, PR, terminal transcript, or screenshot.
 > Backblaze names, and they are not the ones older versions of this kit used.
 > Rename the API service's variables before you redeploy: `B2_KEY_ID` becomes
 > `B2_APPLICATION_KEY_ID`, `B2_PUBLIC_URL` becomes `B2_PUBLIC_URL_BASE`, and the
-> endpoint variable is gone — set `B2_REGION` to the region inside your old
+> endpoint variable is gone: set `B2_REGION` to the region inside your old
 > endpoint host (`s3.<region>.backblazeb2.com`) and the API derives the endpoint
 > from it. There is no fallback to the old names: the API refuses to start while
 > a required variable is missing, and says which one.
@@ -105,7 +105,7 @@ python services/api/scripts/setup_b2_cors.py --origin https://<web-domain> --app
 <!-- gen:end railway-cors-command -->
 
 Local development rarely trips this because `localhost` origins are usually
-already allowed on a bucket used for development — which is exactly why the
+already allowed on a bucket used for development, which is exactly why the
 failure shows up for the first time right after a deploy. Remove the rule when
 the deployment is retired, and keep the allowlist to origins that still exist.
 

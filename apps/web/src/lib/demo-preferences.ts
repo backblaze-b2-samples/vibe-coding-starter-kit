@@ -2,14 +2,14 @@
  * Illustrative "Profile" and "Preferences" settings for the starter kit.
  *
  * These controls are a deliberate DEMO. They exist to show what a settings page
- * can look like when you adapt the kit — a profile, notification and quota
- * preferences, a default file view — without pretending the kit ships the
+ * can look like when you adapt the kit (a profile, notification and quota
+ * preferences, a default file view), without pretending the kit ships the
  * backend that would make them real (there is no account system, mailer, quota
  * service, or activity log). The Settings page says so in a banner, and this
  * module persists the values to `localStorage` only: a faithful demo of the
  * client-side persistence you would later point at your own API.
  *
- * The one preference the app genuinely honours — Theme — is NOT here; it is
+ * The one preference the app genuinely honours (Theme) is NOT here; it is
  * owned by `next-themes` (see `theme-preference.ts`) and applied for real.
  */
 

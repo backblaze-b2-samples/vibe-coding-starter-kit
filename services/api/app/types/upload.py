@@ -45,7 +45,7 @@ class PresignUploadResponse(ResponseModel):
     content_type: str
     headers: dict[str, str] = Field(
         description=(
-            "Signed into the URL, so the browser must send them verbatim — B2 "
+            "Signed into the URL, so the browser must send them verbatim: B2 "
             "answers a mismatch with 403."
         )
     )

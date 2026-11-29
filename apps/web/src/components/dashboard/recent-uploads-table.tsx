@@ -93,7 +93,7 @@ export function RecentUploadsTable() {
                 <TableRow key={file.key} className="table-row-hover">
                   <TableCell className="font-medium">
                     {/* `/files` teaches "Click a file to preview it", so the
-                        same gesture here was a reasonable first try — and did
+                        same gesture here was a reasonable first try, and did
                         nothing at all (inert text: no role, no tabindex, no
                         handler). A link to the file's preview makes the row
                         answer that gesture and reads as interactive. */}

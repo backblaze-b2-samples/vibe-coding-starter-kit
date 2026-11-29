@@ -28,7 +28,7 @@ _lock = Lock()
 def _counter_path() -> Path:
     """Resolve the counter file path relative to the repo root, when there is one.
 
-    The repo root — not services/api/ — on purpose: `uvicorn --reload` watches
+    The repo root (not services/api/) is used on purpose: `uvicorn --reload` watches
     services/api/, so runtime state written there lands inside the reloader's
     watch tree. Every download then emits "N changes detected" noise (and would
     become a real API restart the moment someone adds `--reload-include`).
@@ -37,8 +37,8 @@ def _counter_path() -> Path:
     A deployment that ships *only this service* has no repo root above it: with
     Railway's service root directory set to services/api (or a Docker build that
     copies just this directory) the tree is /app/app/repo/counter.py, four levels
-    deep instead of six. Anchor on this service's own root there — nothing is
-    watching it, so the reload concern does not apply — rather than indexing past
+    deep instead of six. Anchor on this service's own root there (nothing is
+    watching it, so the reload concern does not apply) rather than indexing past
     the filesystem root, which raised IndexError at import time and took the
     whole API down before it could serve a request.
     """
@@ -79,7 +79,7 @@ def _save(count: int) -> None:
                 os.unlink(tmp)
             raise
     except OSError as e:
-        # Counter persistence failing shouldn't break downloads — log and move on.
+        # Counter persistence failing shouldn't break downloads: log and move on.
         logger.warning("Failed to persist download counter: %s", e)
 
 

@@ -4,7 +4,7 @@
   "name": "Vibe Coding Starter Kit",
   "slug": "vibe-coding-starter-kit",
   "package_scope": "@vibe-coding-starter-kit",
-  "purpose": "A well-engineered full-stack foundation — dashboard, drag-and-drop upload and a file browser — with Backblaze B2 storage already wired in, so builders skip the boilerplate loop.",
+  "purpose": "A well-engineered full-stack foundation (dashboard, drag-and-drop upload and a file browser) with Backblaze B2 storage already wired in, so builders skip the boilerplate loop.",
   "tagline": "Stop wiring boilerplate and start building.",
   "primary_entity": { "schema": "FileMetadata", "singular": "file", "plural": "files" },
   "features": [
@@ -62,7 +62,7 @@
   "deployment_targets": ["vercel", "railway"],
   "env_vars": [
     { "name": "B2_APPLICATION_KEY_ID", "required": true, "secret": true, "note": "B2 application key ID (**keyID** in the B2 console)" },
-    { "name": "B2_APPLICATION_KEY", "required": true, "secret": true, "note": "B2 application key (**applicationKey**) — shown once at creation" },
+    { "name": "B2_APPLICATION_KEY", "required": true, "secret": true, "note": "B2 application key (**applicationKey**): shown once at creation" },
     { "name": "B2_BUCKET_NAME", "required": true, "secret": false, "note": "bucket unique name (**Bucket Unique Name** in the B2 console)" },
     { "name": "B2_REGION", "required": true, "secret": false, "note": "the region inside the bucket's **Endpoint** (`s3.<region>.backblazeb2.com`); the S3 endpoint is derived from it" },
     { "name": "B2_PUBLIC_URL_BASE", "required": false, "secret": false, "note": "public object base URL, when the bucket is public" },
@@ -74,12 +74,12 @@
     {
       "path": "docs/images/b2-starterkit-dashboard1.png",
       "alt": "Dashboard view showing stat cards, upload activity chart, and recent uploads table",
-      "caption": "**Dashboard** — stats, upload activity, and recent uploads at a glance:"
+      "caption": "**Dashboard**: stats, upload activity, and recent uploads at a glance:"
     },
     {
       "path": "docs/images/b2-starterkit-fileview2.png",
       "alt": "File browser view showing a tree of files with hover actions",
-      "caption": "**File browser** — tree view with preview, download, and delete:"
+      "caption": "**File browser**: tree view with preview, download, and delete:"
     }
   ]
 }

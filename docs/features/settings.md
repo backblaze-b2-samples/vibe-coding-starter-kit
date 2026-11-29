@@ -2,8 +2,8 @@
 # Feature: Settings
 
 ## Purpose
-Show what a settings page can look like when you build on this starter kit — a
-profile, notification/quota preferences, and a default view — while being
+Show what a settings page can look like when you build on this starter kit (a
+profile, notification/quota preferences, and a default view) while being
 explicit that only the preferences the kit can actually honour do anything. Today
 that is Theme; the rest is a labelled demonstration.
 
@@ -13,12 +13,12 @@ that is Theme; the rest is a labelled demonstration.
 - Storage: `next-themes`' own key for Theme; `localStorage` (`vibe-demo-preferences`) for the demo fields. The app has no server-side preferences store
 
 ## Core Functions
-- `apps/web/src/lib/theme-preference.ts` — `THEME_OPTIONS`, `DEFAULT_THEME`, `isThemeOption()`, `normalizeTheme()`; the one real preference
-- `apps/web/src/lib/demo-preferences.ts` — `DemoPreferences`, `DEMO_PREFERENCES_DEFAULTS`, `loadDemoPreferences()`, `saveDemoPreferences()`; localStorage persistence for the illustrative fields
-- `apps/web/src/components/settings/settings-form.tsx` — the form; a demo banner, the real Theme control, and the demo Profile/Preferences fields
+- `apps/web/src/lib/theme-preference.ts`: `THEME_OPTIONS`, `DEFAULT_THEME`, `isThemeOption()`, `normalizeTheme()`; the one real preference
+- `apps/web/src/lib/demo-preferences.ts`: `DemoPreferences`, `DEMO_PREFERENCES_DEFAULTS`, `loadDemoPreferences()`, `saveDemoPreferences()`; localStorage persistence for the illustrative fields
+- `apps/web/src/components/settings/settings-form.tsx`: the form; a demo banner, the real Theme control, and the demo Profile/Preferences fields
 - `apps/web/src/lib/settings-schema.ts`: the form's validation rules and messages (zod), unit-tested in `settings-schema.test.ts`
-- `apps/web/src/components/layout/theme-provider.tsx` — `next-themes` provider (the single owner of the theme)
-- `apps/web/src/components/settings/danger-zone.tsx` — destructive bucket actions (demo — no real delete runs)
+- `apps/web/src/components/layout/theme-provider.tsx`: `next-themes` provider (the single owner of the theme)
+- `apps/web/src/components/settings/danger-zone.tsx`: destructive bucket actions (demo: no real delete runs)
 
 ## Canonical Files
 - Honoured-preference pattern: `apps/web/src/lib/theme-preference.ts`
@@ -45,7 +45,7 @@ that is Theme; the rest is a labelled demonstration.
 - Storage blocked (private mode / quota) → `saveDemoPreferences()` returns `false`; the form shows a warning toast rather than a false success
 - SSR / no `window` → defaults, no throw
 
-## Demo vs real — the design rule
+## Demo vs real: the design rule
 The page is a **showcase**, so it deliberately keeps illustrative controls, but
 it must never let a demo control *look* real:
 

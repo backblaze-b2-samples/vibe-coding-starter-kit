@@ -1,4 +1,4 @@
-<!-- last_verified: 2026-09-09 -->
+<!-- last_verified: 2026-12-14 -->
 # Dev Workflows
 
 Engineering workflows for this repo: the command index, the per-task checklists,
@@ -10,30 +10,72 @@ and the release process. Two companion docs carry the reference material:
 | You're building or restyling a screen, or wiring data fetching | [frontend-conventions.md](frontend-conventions.md) |
 
 ## Commands
-- Agent docs health: `pnpm check:agent-docs`
-- Cold-start setup: `pnpm run setup`
-- Preflight environment check: `pnpm run doctor`
-- Wait for the running stack: `pnpm wait-ready`
-- API contract export: `pnpm contract:export`
-- API contract drift check: `pnpm contract:check`
-- Regenerate the client seam (types, routes, query keys): `pnpm gen:api`
-- Regenerate the doc regions from `docs/exec-plans/sample.json`: `pnpm gen:docs`
-- Generated-file drift gate: `pnpm gen:check`
-- Canonical pre-PR suite: `pnpm verify`
-- Backend half only: `pnpm verify:api`
-- Frontend half only: `pnpm verify:web`
-- Full local suite: `pnpm verify:full`
-- Quick (backend): `pnpm test:api`
-- Frontend unit: `pnpm test:web` (vitest, excludes e2e)
-- Structure: `pnpm check:structure`
-- Frontend typecheck: `pnpm typecheck`
-- Frontend lint: `pnpm lint`
-- Backend lint: `pnpm lint:api`
-- E2E: `pnpm test:e2e` (run `pnpm --filter @vibe-coding-starter-kit/web exec playwright install chromium` once first)
-- App verification specs: `pnpm test:verify` (specs in the gitignored `apps/web/e2e/verify/`)
+
+<!-- gen:begin dev-commands -->
+| Command | What it does |
+| --- | --- |
+| `pnpm run setup` | One-time cold start: copy `.env.example` → `.env` (only if missing), install workspace deps, create the backend venv, install locked API deps |
+| `pnpm run doctor` | preflight environment check (also runs before pnpm dev) |
+| `pnpm dev` | Start frontend + backend (runs the `pnpm run doctor` preflight first) |
+| `pnpm dev:web` | frontend only |
+| `pnpm dev:api` | backend only |
+| `pnpm wait-ready` | Block until the running web + API answer, print one line, exit 0/1: use instead of sleeping before driving the app |
+| `pnpm contract:export` | Export the FastAPI OpenAPI contract into `docs/api/openapi.json` |
+| `pnpm contract:check` | Verify the exported contract and the generated client routes agree, both ways |
+| `pnpm gen:api` | Regenerate the shared types, the client route registry and the query-key factory from the exported contract |
+| `pnpm gen:docs` | Regenerate the marker-delimited doc regions from `docs/exec-plans/sample.json` |
+| `pnpm gen:check` | Fail if any generated file or doc region is stale (first step of `pnpm verify:web`) |
+| `pnpm check:agent-docs` | agent instruction/documentation drift check |
+| `pnpm verify` | Credential-free pre-PR suite: runs `check:agent-docs`, `test:scripts`, `verify:api`, then `verify:web` |
+| `pnpm verify:api` | backend half of verify (lint, tests, structure) |
+| `pnpm verify:web` | frontend half of verify (generator drift, lint, unit tests, typecheck + build) |
+| `pnpm verify:full` | `pnpm verify` plus Playwright E2E; needs a live local stack, real `.env`, a free web port, and Chromium |
+| `pnpm lint` | frontend lint (eslint) |
+| `pnpm typecheck` | frontend TypeScript check without producing a build |
+| `pnpm build` | frontend type check + build |
+| `pnpm test:web` | frontend unit tests (vitest) |
+| `pnpm test:scripts` | Node tests for repository scripts |
+| `pnpm lint:api` | backend lint (ruff) |
+| `pnpm test:api` | backend tests (pytest) |
+| `pnpm test:live:b2` | opt-in real B2 connectivity test (requires explicit flag) |
+| `pnpm check:structure` | structural boundary tests |
+| `pnpm test:e2e` | this app's own Playwright smoke suite (project: chromium) |
+| `pnpm test:verify` | Run throwaway verification specs from `apps/web/e2e/verify/` against the app, with the shared browser fixtures |
+<!-- gen:end dev-commands -->
+
+Before the first E2E run, install Chromium with
+`pnpm --filter @vibe-coding-starter-kit/web exec playwright install chromium`.
 
 What each gate checks, its prerequisites, and how to recover when one fails:
 [verification.md](verification.md).
+
+## Adapt the kit
+
+Choose **Use this template** on GitHub to create a project with its own history.
+Clone the new repository and follow the [quick start](../README.md#quick-start).
+
+Follow the [shared scaffolding contract](../AGENTS.md#2-shared-scaffolding-contract)
+when adapting the dashboard. To rebrand, set `APP_NAME` and `APP_DESCRIPTION`
+in [`app-config.ts`](../apps/web/src/lib/app-config.ts). The page title, sidebar,
+and breadcrumb read the app name from there. Update the name, slug, and repo in
+[`sample.json`](exec-plans/sample.json) to match, then run `pnpm contract:export`,
+`pnpm gen:api`, and `pnpm gen:docs`. Edit that manifest when you change features,
+screenshots, or deployment targets.
+
+The generated README sections carry the identity, screenshots, and core feature
+list. Keep the **What it looks like** and **Core Features** headings for tools
+that read the README. Put app-specific guidance outside the generated regions.
+
+## Work with a coding agent
+
+Point the agent to [AGENTS.md](../AGENTS.md) for the repository layout, layer
+rules, and commands. Tool-specific files point to the same entry point. Keep
+feature behavior and conventions in their canonical docs so the agent can find
+them from the checkout. See the [architecture](../ARCHITECTURE.md) for the stack,
+structured logging, metrics, and the API contract.
+
+If you contribute to the kit, start with the
+[pre-commit workflow](verification.md#pre-commit).
 
 ## New Feature
 

@@ -32,7 +32,7 @@ const JOBS_KEY = /^jobs:[ \t]*(?:#.*)?$/;
  *  commands before pnpm 11, and the bare forms run those instead of our
  *  scripts. */
 const PACKAGE_GATES = {
-  verify: ["pnpm check:agent-docs", "pnpm verify:api", "pnpm verify:web"],
+  verify: ["pnpm check:agent-docs", "pnpm test:scripts", "pnpm verify:api", "pnpm verify:web"],
   "verify:api": ["pnpm lint:api", "pnpm test:api", "pnpm check:structure"],
   "verify:web": ["pnpm lint", "pnpm test:web", "pnpm build"],
   "verify:full": ["pnpm run doctor", "pnpm verify", "pnpm test:e2e"],
@@ -40,6 +40,7 @@ const PACKAGE_GATES = {
 
 const CI_COMMANDS = [
   "pnpm check:agent-docs",
+  "pnpm test:scripts",
   "pnpm verify:api",
   "pnpm verify:web",
 ];
@@ -62,6 +63,7 @@ const DOCUMENTED_COMMANDS = [
   "pnpm verify:web",
   "pnpm verify:full",
   "pnpm test:verify",
+  "pnpm test:scripts",
 ];
 
 /** Scripts that must keep pointing at the file the docs send readers to. */

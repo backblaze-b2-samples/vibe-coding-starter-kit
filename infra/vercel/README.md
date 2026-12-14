@@ -128,9 +128,9 @@ slow B2 access.
 
 ## One-Click Deploy Button
 
-The repository README carries a single Vercel deploy button. It opens Vercel's
-clone flow for the whole repository (no root directory), so Vercel reads the
-repo-root `vercel.json` and creates one Services project:
+The [deployment guide](../../docs/deploy.md) provides the Vercel deploy button.
+It opens Vercel's clone flow for the whole repository, so Vercel reads the
+repo-root `vercel.json` and creates one Services project.
 
 <!-- gen:begin vercel-deploy-button -->
 | `root-directory` | Pre-filled `env` |

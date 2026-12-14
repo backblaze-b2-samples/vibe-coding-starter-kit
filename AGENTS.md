@@ -88,15 +88,15 @@ These pieces are shared scaffolding rather than app-specific code: keep them, an
 | Agent shims stay thin pointers to AGENTS.md (non-empty, ≤ 1 KB, ≤ 20 lines) | `pnpm check:agent-docs` |
 | The instruction-trust boundary names authoritative sources and untrusted embedded content | `pnpm check:agent-docs` |
 | Secret-handling rule stays in the "Secret Handling" section, phrased as a prohibition, and `docs/SECURITY.md` links to that heading by anchor | `pnpm check:agent-docs` |
-| Every setup/verify command is named in AGENTS.md, README, and dev-workflows; `setup`, `doctor`, and `check:agent-docs` still point at their scripts; and `package.json` still composes the expected gates | `pnpm check:agent-docs` |
-| CI runs the three verify gates it claims to | `pnpm check:agent-docs` |
+| The required setup and verification commands are named in AGENTS.md and dev-workflows; `setup`, `doctor`, and `check:agent-docs` still point at their scripts; and `package.json` composes the expected gates | `pnpm check:agent-docs` |
+| CI runs the verification and script test gates | `pnpm check:agent-docs` |
 | `docs/api/openapi.json` matches the FastAPI app | `tests/test_openapi_contract.py` (also `pnpm contract:check`) |
 | Frontend `API_CLIENT_ROUTES` and the OpenAPI artifact agree in both directions | `apps/web/src/lib/api-contract.test.ts` (also `pnpm contract:check`) |
 | `.env.example` exists (`pnpm run setup` copies it to `.env`) | `pnpm check:agent-docs` |
 | The required B2 variables are declared once, in `app/config/b2_required_vars.json`, and read by both `app/config/settings.py` and `scripts/doctor.mjs` | `tests/test_b2_required_vars.py` |
 | Env files ignored; example/template env files trackable | `pnpm check:agent-docs` |
 | Relative Markdown links resolve, and every `#anchor` matches a real heading | `pnpm check:agent-docs` (`scripts/agent-docs/doc-links.mjs`) |
-| If the README ships a Vercel deploy button, it deploys the whole app (a root `vercel.json` declaring `web` + `api` services (one project), or buttons covering both Projects), backed by `infra/vercel/README.md` | `pnpm check:agent-docs` |
+| A Vercel deploy button in the deployment guide or README covers the whole app (root `vercel.json` with `web` + `api` services, or buttons for both Projects), backed by `infra/vercel/README.md` | `pnpm check:agent-docs` |
 | FastAPI `API_TITLE`/description (and the OpenAPI artifact) derive from the frontend `APP_NAME`: one display name, not a copy that drifts on rebrand | `pnpm check:agent-docs` (`scripts/agent-docs/branding.mjs`) |
 | The display name is not hardcoded in frontend source outside `app-config.ts` (components import `APP_NAME`) | `pnpm check:agent-docs` |
 | One B2 attribution token across `user_agent_extra` (custom user agent) and `utm_content` (Backblaze links) | `pnpm check:agent-docs` |
@@ -138,6 +138,7 @@ pnpm lint              # frontend lint (eslint)
 pnpm typecheck         # frontend TypeScript check without producing a build
 pnpm build             # frontend type check + build
 pnpm test:web          # frontend unit tests (vitest)
+pnpm test:scripts      # Node tests for repository scripts
 pnpm lint:api          # backend lint (ruff)
 pnpm test:api          # backend tests (pytest)
 pnpm test:live:b2      # opt-in real B2 connectivity test (requires explicit flag)
@@ -153,10 +154,10 @@ commands instead of these scripts. Never shorten them in docs or scripts.
 
 `pnpm check:agent-docs` validates this instruction surface, command docs, CI
 claims, internal Markdown links, and env-file ignore coverage. `pnpm verify` is
-the default credential-free non-live gate. It chains `pnpm check:agent-docs`,
+the default credential-free non-live gate. It chains `pnpm check:agent-docs`, `pnpm test:scripts`,
 then `pnpm verify:api` (backend lint, backend tests, structural boundary tests),
 then `pnpm verify:web` (generator drift, frontend lint, unit tests, typecheck +
-build). CI (`.github/workflows/ci.yml`) runs those three as parallel jobs on
+build). CI (`.github/workflows/ci.yml`) runs the agent-doc and script checks in one job alongside the API and web jobs on
 every PR and push to `main`. Use `pnpm verify:full` locally when browser/E2E and
 live-service prerequisites are available: see
 [docs/verification.md](docs/verification.md#non-live-verification) for the list.
@@ -199,7 +200,7 @@ See [docs/frontend-conventions.md](docs/frontend-conventions.md) for full detail
 | Dev process, command index, releases | `docs/dev-workflows.md` |
 | Testing, verification gates, CI, dependency locks | `docs/verification.md` |
 | Frontend conventions, screens, data fetching | `docs/frontend-conventions.md` |
-| Setup or scope changes | `README.md` |
+| Setup or scope changes | `README.md` and `docs/setup-b2.md` |
 | Security changes | `docs/SECURITY.md` |
 | Agent instruction surface (rules, a new agent shim) | `AGENTS.md` + the shims (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) + register it in `scripts/check-agent-docs.mjs` |
 | Reliability changes | `docs/RELIABILITY.md` |

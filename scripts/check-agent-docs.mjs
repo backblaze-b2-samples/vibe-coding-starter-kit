@@ -84,6 +84,7 @@ function forbids(body, needles) {
 
 const agents = readText("AGENTS.md");
 const readme = readText("README.md");
+const deployment = readText("docs/deploy.md");
 const devWorkflows = readText("docs/dev-workflows.md");
 const security = readText("docs/SECURITY.md");
 const ci = readText(".github/workflows/ci.yml");
@@ -202,7 +203,6 @@ for (const shimPath of ["CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.
 
 const gateClaims = checkGateClaims(readText("package.json"), ci, {
   "AGENTS.md": agents,
-  "README.md": readme,
   "docs/dev-workflows.md": devWorkflows,
 });
 
@@ -235,18 +235,21 @@ if (envIgnores.skip) {
 }
 
 // --- Vercel deploy button: a whole-app contract or none ------------------
-// A deploy button is optional (a fork may drop it). But IF the README ships a
-// Vercel button, it must deploy the WHOLE app (never a partial slice) and be
-// backed by the versioned delivery contract. Two shapes are valid: a single
+// A Vercel deploy button in the deployment guide or README must deploy the
+// whole app and be backed by the versioned delivery contract. Two shapes are valid: a single
 // project whose root vercel.json declares both the `web` and `api` services
 // (Vercel Services, one origin), or two buttons that each carry a
 // root-directory covering one Project (the separate-origins alternative).
 
-if (readme && /vercel\.com\/new\/clone/.test(readme)) {
+for (const [path, contents] of [["README.md", readme], ["docs/deploy.md", deployment]]) {
+  if (!contents || !/vercel\.com\/new\/clone/.test(contents)) {
+    continue;
+  }
+
   check(
     existsSync(repoPath("infra/vercel/README.md")),
     "Vercel deploy button is backed by infra/vercel/README.md",
-    "README ships a Vercel deploy button but the delivery contract infra/vercel/README.md is missing",
+    `${path} ships a Vercel deploy button but the delivery contract infra/vercel/README.md is missing`,
   );
 
   let servicesCoverWebAndApi = false;
@@ -260,7 +263,7 @@ if (readme && /vercel\.com\/new\/clone/.test(readme)) {
     servicesCoverWebAndApi = false;
   }
 
-  const rootDirs = [...readme.matchAll(/root-directory=([^&\s)]+)/g)].map((match) =>
+  const rootDirs = [...contents.matchAll(/root-directory=([^&\s)]+)/g)].map((match) =>
     decodeURIComponent(match[1]),
   );
 

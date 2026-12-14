@@ -2,9 +2,9 @@ name: CI
 
 # Runs the canonical non-live verification gate documented in AGENTS.md and
 # docs/verification.md. `pnpm verify` = `pnpm check:agent-docs &&
-# pnpm verify:api && pnpm verify:web`; CI runs those three checks as parallel
-# jobs so the suite stays fast and a frontend failure never hides a backend
-# failure. No secrets required: backend tests deny socket access and mock the
+# pnpm test:scripts && pnpm verify:api && pnpm verify:web`; CI runs the agent-doc
+# and script checks alongside the API and web jobs. No secrets required:
+# backend tests deny socket access and mock the
 # B2 repo layer, including both /health states.
 
 on:
@@ -30,6 +30,8 @@ jobs:
     name: Verify agent docs (pnpm check:agent-docs)
     if: ${{ github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
+    env:
+      pnpm_config_verify_deps_before_run: "false"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -37,7 +39,7 @@ jobs:
         # Switch back to pnpm/action-setup once its publisher is verified on the Marketplace.
         run: npm install --global pnpm@11
 
-      # No `pnpm install`: the checker is a zero-dependency stdlib script and
+      # No `pnpm install`: the checker and script tests use Node builtins, and
       # `pnpm run` resolves root scripts without node_modules. Skipping the
       # install also drops a needless dependency on lockfile freshness.
       - name: Install Node
@@ -47,6 +49,9 @@ jobs:
 
       - name: Agent instruction health check
         run: pnpm check:agent-docs
+
+      - name: Repository script tests
+        run: pnpm test:scripts
 
   verify-api:
     name: Verify API (pnpm verify:api)

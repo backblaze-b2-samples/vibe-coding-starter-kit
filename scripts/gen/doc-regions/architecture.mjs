@@ -96,7 +96,7 @@ function apiContract(ctx) {
   ].join("\n");
 }
 
-function canonicalFiles(ctx) {
+function canonicalFiles() {
   return [
     "Hand-written: this is the file to edit:",
     "",
@@ -119,7 +119,7 @@ function canonicalFiles(ctx) {
     "- `packages/shared/src/generated/api-types.ts`: `pnpm gen:api`",
     "- `apps/web/src/lib/generated/api-routes.ts`: `pnpm gen:api`",
     "- `apps/web/src/lib/generated/query-keys.ts`: `pnpm gen:api`",
-    `- The marker-delimited regions of this file, \`AGENTS.md\`, \`README.md\` and the ${ctx.deployment_targets.length} \`infra/\` runbooks: \`pnpm gen:docs\``,
+    "- The marker-delimited regions of this file, `AGENTS.md`, `README.md`, the reference pages in `docs/`, and the `infra/` runbooks: `pnpm gen:docs`",
   ].join("\n");
 }
 

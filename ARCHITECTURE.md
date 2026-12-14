@@ -4,7 +4,7 @@
 ## Components
 
 <!-- gen:begin arch-components -->
-A well-engineered full-stack foundation (dashboard, drag-and-drop upload and a file browser) with Backblaze B2 storage already wired in, so builders skip the boilerplate loop.
+The Vibe Coding Starter Kit is a full-stack template for building apps with a dashboard, drag-and-drop file uploads, and a file browser backed by Backblaze B2.
 
 - **apps/web/**: Next.js 16, React 19, Tailwind v4, shadcn/ui, TanStack Query, Recharts
   - File Upload (`/upload`): drag-and-drop upload with real-time progress
@@ -197,7 +197,7 @@ Generated: **never hand-edit**; change the source and re-run the command:
 - `packages/shared/src/generated/api-types.ts`: `pnpm gen:api`
 - `apps/web/src/lib/generated/api-routes.ts`: `pnpm gen:api`
 - `apps/web/src/lib/generated/query-keys.ts`: `pnpm gen:api`
-- The marker-delimited regions of this file, `AGENTS.md`, `README.md` and the 2 `infra/` runbooks: `pnpm gen:docs`
+- The marker-delimited regions of this file, `AGENTS.md`, `README.md`, the reference pages in `docs/`, and the `infra/` runbooks: `pnpm gen:docs`
 <!-- gen:end arch-canonical-files -->
 
 ## Core Features

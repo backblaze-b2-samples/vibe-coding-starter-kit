@@ -40,7 +40,7 @@ const DOC_UPDATE_ROWS = [
   ["Dev process, command index, releases", "`docs/dev-workflows.md`"],
   ["Testing, verification gates, CI, dependency locks", "`docs/verification.md`"],
   ["Frontend conventions, screens, data fetching", "`docs/frontend-conventions.md`"],
-  ["Setup or scope changes", "`README.md`"],
+  ["Setup or scope changes", "`README.md` and `docs/setup-b2.md`"],
   ["Security changes", "`docs/SECURITY.md`"],
   [
     "Agent instruction surface (rules, a new agent shim)",

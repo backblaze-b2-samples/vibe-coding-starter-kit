@@ -7,8 +7,8 @@
  * no manifest yet.
  *
  * Output: marker-delimited regions inside ARCHITECTURE.md, AGENTS.md,
- * README.md and the `infra/` runbooks, plus the section skeleton of
- * `docs/app-workflows.md`. Everything OUTSIDE a marker pair is hand-written
+ * README.md, the reference pages under `docs/`, and the `infra/` runbooks, plus
+ * the section skeleton of `docs/app-workflows.md`. Everything OUTSIDE a marker pair is hand-written
  * and never touched: the generators own the busywork, not the prose.
  *
  * Zero dependencies (node: builtins only), offline, and idempotent: running it
@@ -44,6 +44,7 @@ import { architecture } from "./gen/doc-regions/architecture.mjs";
 import { agentsDoc } from "./gen/doc-regions/agents.mjs";
 import { infraRunbooks } from "./gen/doc-regions/infra.mjs";
 import { readmeDoc } from "./gen/doc-regions/readme.mjs";
+import { referenceDocs } from "./gen/doc-regions/reference.mjs";
 import { syncWorkflows } from "./gen/doc-regions/app-workflows.mjs";
 import { COMMANDS } from "./gen/doc-regions/commands.mjs";
 import { buildContext } from "./gen/doc-regions/context.mjs";
@@ -60,7 +61,7 @@ const AGENTS_LIMITS = AGENT_DOC_LIMITS;
 const BEGIN = /^<!--\s*gen:begin\s+([a-z0-9-]+)\s*-->$/;
 const END = /^<!--\s*gen:end\s+([a-z0-9-]+)\s*-->$/;
 
-const MODULES = [architecture, agentsDoc, readmeDoc, infraRunbooks].flat();
+const MODULES = [architecture, agentsDoc, readmeDoc, ...referenceDocs, ...infraRunbooks];
 
 function fail(message) {
   process.stderr.write(`gen:docs failed: ${message}\n`);

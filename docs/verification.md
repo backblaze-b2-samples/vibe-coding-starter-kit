@@ -1,4 +1,4 @@
-<!-- last_verified: 2026-09-09 -->
+<!-- last_verified: 2026-12-14 -->
 # Verification
 
 What each gate actually checks, and how to recover when one fails. Read this
@@ -78,6 +78,7 @@ thing to go look at, not the boot.
 
 ## Test placement
 - Backend: `services/api/tests/`
+- Repository scripts: `scripts/*.test.mjs` (`pnpm test:scripts`, Node's built-in test runner)
 - E2E: `apps/web/e2e/` with config in `apps/web/playwright.config.ts`
 - App verification specs: `apps/web/e2e/verify/` (gitignored), sharing the fixtures in `apps/web/e2e/fixtures/`
 
@@ -264,10 +265,10 @@ live there too.
 ## Non-live verification
 
 `pnpm verify` is the canonical credential-free non-live gate for PRs. It is composed of
-`pnpm check:agent-docs`, then `pnpm verify:api` (backend lint, backend tests,
+`pnpm check:agent-docs`, then `pnpm test:scripts`, then `pnpm verify:api` (backend lint, backend tests,
 structural boundary tests), then `pnpm verify:web` (generated-file drift,
 frontend lint, frontend unit tests, frontend typecheck + build), so the
-agent-doc guard runs first and CI can run all three checks as parallel jobs. `package.json` is the single
+agent-doc guard runs first. CI pairs the agent-doc and script checks in one job alongside the API and web jobs. `package.json` is the single
 source of truth for the literal command chain; when it changes, update the
 plain-language list here and in `AGENTS.md` §6 (see
 [Documentation Update](dev-workflows.md#documentation-update)), not a duplicated
@@ -288,6 +289,7 @@ pnpm verify:full
 ├─ pnpm run doctor
 ├─ pnpm verify
 │  ├─ pnpm check:agent-docs
+│  ├─ pnpm test:scripts
 │  ├─ pnpm verify:api
 │  │  ├─ pnpm lint:api
 │  │  ├─ pnpm test:api
@@ -309,8 +311,10 @@ matches its source:
 - `node scripts/gen-api.mjs --check`: the shared types, the client route
   registry and the query-key factory, against `docs/api/openapi.json`. Recovery:
   `pnpm contract:export && pnpm gen:api`.
-- `node scripts/gen-docs.mjs --check`: the marker-delimited doc regions,
-  against `docs/exec-plans/sample.json`. Recovery: `pnpm gen:docs`.
+- `node scripts/gen-docs.mjs --check`: the generated Markdown regions and app
+  workflow headings and links, against `docs/exec-plans/sample.json`. The
+  [documentation index](index.md) links to the generated setup, deployment, and
+  command references. To refresh generated content, run `pnpm gen:docs`.
 
 A *missing or unbalanced* `gen:begin` / `gen:end` marker pair is a hard error in
 both modes rather than a silently re-appended region, because losing one is
@@ -377,8 +381,8 @@ when `pnpm test:e2e` runs.
   `pnpm verify:full` when the prerequisites above are available
 
 ## Continuous Integration
-- `.github/workflows/ci.yml` runs `pnpm check:agent-docs` plus the two halves
-  of `pnpm verify` (`pnpm verify:api` and `pnpm verify:web`) as parallel jobs
+- `.github/workflows/ci.yml` runs `pnpm check:agent-docs` and `pnpm test:scripts`
+  in one job, with `pnpm verify:api` and `pnpm verify:web` in parallel jobs
   on every PR and push to `main`. Same gates as running `pnpm verify` locally,
   but they report independently, so a frontend failure never hides a backend
   failure.

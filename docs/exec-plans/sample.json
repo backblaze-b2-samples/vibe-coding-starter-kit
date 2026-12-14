@@ -4,7 +4,7 @@
   "name": "Vibe Coding Starter Kit",
   "slug": "vibe-coding-starter-kit",
   "package_scope": "@vibe-coding-starter-kit",
-  "purpose": "A well-engineered full-stack foundation (dashboard, drag-and-drop upload and a file browser) with Backblaze B2 storage already wired in, so builders skip the boilerplate loop.",
+  "purpose": "The Vibe Coding Starter Kit is a full-stack template for building apps with a dashboard, drag-and-drop file uploads, and a file browser backed by Backblaze B2.",
   "tagline": "Stop wiring boilerplate and start building.",
   "primary_entity": { "schema": "FileMetadata", "singular": "file", "plural": "files" },
   "features": [

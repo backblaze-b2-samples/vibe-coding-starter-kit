@@ -32,6 +32,8 @@ function fixture(t) {
 
   const manifestPath = join(dir, "docs/exec-plans/sample.json");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  manifest.tagline = "Build your next app.";
+  manifest.purpose = "A sample application backed by B2.";
   manifest.deployment_targets = ["vercel", "railway"];
   manifest.screenshots = [{ path: "docs/fixture.png", alt: "Example screen", caption: "Example" }];
   manifest.env_vars.push({ name: "FIXTURE_BUCKET", required: true, secret: false, note: "Example bucket" });
@@ -56,20 +58,19 @@ function succeeds(result) {
   assert.equal(result.status, 0, result.stderr);
 }
 
-test("generation keeps the README's feature and screenshot sections and moves reference material to docs", (t) => {
+test("generation restores the manifest-backed README introduction and keeps reference material in docs", (t) => {
   const kit = fixture(t);
   succeeds(kit.run("gen-docs"));
 
   const readme = kit.read("README.md");
   assert.deepEqual(
     Array.from(readme.matchAll(/^<!-- gen:begin (\S+) -->$/gm), ([, region]) => region),
-    ["readme-header", "readme-screenshots", "readme-core-features"],
+    ["readme-header", "readme-screenshots", "readme-core-features", "readme-deploy-button"],
   );
   assert.match(readme, /^## What it looks like\n[\s\S]*!\[Example screen\]\(docs\/fixture\.png\)/m);
   assert.match(readme, /^## Core Features\n\n<!-- gen:begin readme-core-features -->/m);
   assert.match(readme, /\]\(docs\/index\.md\)/);
   assert.match(readme, /\]\(docs\/setup-b2\.md\)/);
-  assert.doesNotMatch(readme, /vercel\.com\/new\/clone/);
 
   assert.match(kit.read("docs/setup-b2.md"), /`FIXTURE_BUCKET`: Example bucket/);
   assert.match(kit.read("docs/dev-workflows.md"), /^\| `pnpm contract:export` \|/m);
@@ -77,6 +78,33 @@ test("generation keeps the README's feature and screenshot sections and moves re
   assert.match(kit.read("docs/index.md"), /\]\(\.\.\/ARCHITECTURE\.md\)/);
   assert.match(kit.read("docs/index.md"), /\]\(dev-workflows\.md#commands\)/);
   assert.match(kit.read("docs/index.md"), /\]\(deploy\.md\)/);
+});
+
+test("the README header renders the tagline, B2 attribution, and stack and feature summary", (t) => {
+  const kit = fixture(t);
+  succeeds(kit.run("gen-docs"));
+
+  const header = kit.read("README.md").split("<!-- gen:end readme-header -->")[0];
+  assert.match(header, /Build your next app\. A sample application backed by B2\./);
+  assert.match(header, /Built for developers and AI coding agents/);
+  assert.match(header, /\[Backblaze B2\]\([^\n]+utm_content=b2ai-oss-start\)/);
+  assert.match(header, /\*\*What you get out of the box:\*\*\n- Full-stack dashboard UI/);
+  assert.match(header, /^- File Upload: drag-and-drop upload with real-time progress$/m);
+  assert.match(header, /^- Backend with a strict layered architecture and structural tests/m);
+  assert.match(header, /^- Agent-optimized docs:/m);
+});
+
+test("the README screenshot callout links to Deploy and both pages use the same Vercel button", (t) => {
+  const kit = fixture(t);
+  succeeds(kit.run("gen-docs"));
+
+  const readme = kit.read("README.md");
+  assert.match(readme, /^> \*\*Deploy your own in one click\*\* → \[Deploy to Vercel\]\(#deploy\)/m);
+  const button = readme.match(/^<!-- gen:begin readme-deploy-button -->\n(.+)\n<!-- gen:end readme-deploy-button -->$/m)?.[1];
+  assert.ok(button, "the README should have a generated deploy button");
+  assert.match(button, /^\[!\[Deploy to Vercel\]\(https:\/\/vercel\.com\/button\)\]\(https:\/\/vercel\.com\/new\/clone\?/);
+  assert.match(button, /[?&]demo-description=A%20sample%20application%20backed%20by%20B2\.&/);
+  assert.ok(kit.read("docs/deploy.md").includes(button));
 });
 
 test("check mode detects drift in each relocated region and a second generation is a no-op", (t) => {

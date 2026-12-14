@@ -4,7 +4,7 @@
 ## Components
 
 <!-- gen:begin arch-components -->
-The Vibe Coding Starter Kit is a full-stack template for building apps with a dashboard, drag-and-drop file uploads, and a file browser backed by Backblaze B2.
+A well-engineered full-stack foundation (dashboard, drag-and-drop upload and a file browser) with Backblaze B2 storage already wired in, so builders skip the boilerplate loop.
 
 - **apps/web/**: Next.js 16, React 19, Tailwind v4, shadcn/ui, TanStack Query, Recharts
   - File Upload (`/upload`): drag-and-drop upload with real-time progress

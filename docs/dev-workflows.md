@@ -62,9 +62,10 @@ and breadcrumb read the app name from there. Update the name, slug, and repo in
 `pnpm gen:api`, and `pnpm gen:docs`. Edit that manifest when you change features,
 screenshots, or deployment targets.
 
-The generated README sections carry the identity, screenshots, and core feature
-list. Keep the **What it looks like** and **Core Features** headings for tools
-that read the README. Put app-specific guidance outside the generated regions.
+The generated README sections carry the identity, screenshots, core feature
+list, and Vercel deploy button. Keep the **What it looks like** and **Core
+Features** headings for tools that read the README. Put app-specific guidance
+outside the generated regions.
 
 ## Work with a coding agent
 

@@ -17,7 +17,11 @@ function credentials(ctx) {
   ].join("\n");
 }
 
-function deployButton(ctx) {
+export function deployButton(ctx) {
+  if (!ctx.deploys("vercel")) {
+    return "_This app does not ship a one-click deploy button._";
+  }
+
   const repoUrl = `https://github.com/${ctx.repo.org}/${ctx.repo.name}`;
   const params = [
     ["repository-url", repoUrl],
